@@ -1,0 +1,44 @@
+<!-- index.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Slot Game</title>
+    <link rel="icon" type="image/x-icon" href="/favicon.png">
+    <link rel="stylesheet" href="decorate.css">
+</head>
+<body>
+<h1>🎰 Slot Machine</h1>
+<button onclick="spin()">Spin</button>
+<div id="result">Press spin to play</div>
+<div id="credits">Credits: 100</div>
+<button onclick="restart()">Restart Game</button>
+<audio id="win-sound" src="/sounds/win.mp3"></audio>
+<script>
+    function spin() {
+        fetch('/api/slot/spin', { method: 'POST' })
+            .then(res => res.json())
+            .then(data => {
+                document.getElementById('result').innerHTML =
+                    `Result: ${data.symbols.join(' ')}<br>${data.win ? "🎉 You win!" : "😢 Try again"}`;
+                document.getElementById('credits').innerText = `Credits: ${data.credits}`;
+
+                playSound(data.win ? "win-sound": null);
+            })
+    }
+    function playSound(id) {
+        const audio = document.getElementById(id);
+        audio.pause();
+        audio.currentTime = 0;
+        audio.play();
+    }
+    function restart() {
+        fetch('/api/slot/restart', {method: 'POST'})
+            .then(() => {
+                location.reload();
+            });
+    }
+</script>
+</body>
+</html>
